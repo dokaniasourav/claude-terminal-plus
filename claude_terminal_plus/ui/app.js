@@ -254,7 +254,7 @@
     #tabs = [];
     #activeId = null;
     #drawnContent = "";
-    #drawnActiveId = null;
+    #scrolledToId = null;
     #renamingId = null;
     #draggedId = null;
     constructor(handlers) {
@@ -271,8 +271,7 @@
       if (content === this.#drawnContent) return;
       this.#draw();
       this.#drawnContent = content;
-      if (this.#drawnActiveId !== activeId2) this.#scrollToActive();
-      this.#drawnActiveId = activeId2;
+      this.#scrollToActive();
     }
     startRename(id) {
       const tab = this.#tabs.find((candidate) => candidate.id === id);
@@ -311,8 +310,11 @@
       return this.#list.querySelector(`[data-id="${CSS.escape(id)}"]`);
     }
     #scrollToActive() {
-      if (this.#activeId === null) return;
-      this.#itemFor(this.#activeId)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      if (this.#activeId === null || this.#activeId === this.#scrolledToId) return;
+      const item = this.#itemFor(this.#activeId);
+      if (!item) return;
+      item.scrollIntoView({ block: "nearest", inline: "nearest" });
+      this.#scrolledToId = this.#activeId;
     }
     #draw() {
       const focusedId = document.activeElement?.closest(".tab")?.dataset["id"];

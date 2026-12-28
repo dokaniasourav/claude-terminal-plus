@@ -19,7 +19,7 @@ export class TabBar {
   #tabs: readonly Tab[] = [];
   #activeId: string | null = null;
   #drawnContent = "";
-  #drawnActiveId: string | null = null;
+  #scrolledToId: string | null = null;
   #renamingId: string | null = null;
   #draggedId: string | null = null;
 
@@ -39,8 +39,7 @@ export class TabBar {
     if (content === this.#drawnContent) return;
     this.#draw();
     this.#drawnContent = content;
-    if (this.#drawnActiveId !== activeId) this.#scrollToActive();
-    this.#drawnActiveId = activeId;
+    this.#scrollToActive();
   }
 
   startRename(id: string): void {
@@ -85,8 +84,11 @@ export class TabBar {
   }
 
   #scrollToActive(): void {
-    if (this.#activeId === null) return;
-    this.#itemFor(this.#activeId)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (this.#activeId === null || this.#activeId === this.#scrolledToId) return;
+    const item = this.#itemFor(this.#activeId);
+    if (!item) return;
+    item.scrollIntoView({ block: "nearest", inline: "nearest" });
+    this.#scrolledToId = this.#activeId;
   }
 
   #draw(): void {

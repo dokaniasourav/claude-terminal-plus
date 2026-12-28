@@ -35,6 +35,7 @@ jobs:
           path: ./claude_terminal_plus
 
   end-to-end:
+    name: end-to-end (${{ matrix.runner }})
     strategy:
       fail-fast: false
       matrix:
@@ -46,7 +47,7 @@ jobs:
           - runner: ubuntu-24.04-arm
             base-image: ghcr.io/home-assistant/aarch64-base:3.24
             browsers: chromium
-            projects: --project=chromium --project=android
+            projects: --project=startup --project=chromium --project=android
     runs-on: ${{ matrix.runner }}
     env:
       BASE_IMAGE: ${{ matrix.base-image }}

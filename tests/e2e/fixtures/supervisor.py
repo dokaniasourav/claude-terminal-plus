@@ -1,44 +1,61 @@
 """Stands in for the Supervisor: its API on port 80 and the ingress proxy on port 8099."""
 
 import asyncio
+from pathlib import Path
 from typing import Any
 
+import yaml
 from aiohttp import ClientSession, WSMessage, WSMsgType, web
 
-OPTIONS = {
-    "auto_launch_claude": True,
+DEFAULT_OPTIONS = yaml.safe_load(Path("/config.yaml").read_text(encoding="utf-8"))["options"]
+BROWSER_TEST_OPTIONS = DEFAULT_OPTIONS | {
     "claude_auto_update": False,
     "claude_extra_args": "--append-system-prompt 'be terse'",
-    "enable_ha_mcp": True,
     "ha_mcp_url": "http://ha-mcp.invalid/private",
-    "ha_smart_context": True,
     "notify_service": "notify.phone",
+}
+PACKAGE_TEST_OPTIONS = DEFAULT_OPTIONS | {"claude_auto_update": False, "enable_ha_mcp": False}
+STARTUP_TEST_OPTIONS = {
+    "startup-defaults": DEFAULT_OPTIONS,
+    "startup-offline": DEFAULT_OPTIONS | {"enable_ha_mcp": False},
+    "startup-packages": PACKAGE_TEST_OPTIONS
+    | {
+        "persistent_apk_packages": ["figlet", "samurai"],
+        "persistent_pip_packages": ["semantic-version"],
+    },
+    "startup-bad-package": PACKAGE_TEST_OPTIONS | {"persistent_apk_packages": ["no-such-package"]},
 }
 INFO: dict[str, Any] = {
     "/core/info": {"version": "2026.12.3", "machine": "test"},
     "/host/info": {"operating_system": "Test OS"},
     "/addons": {"addons": [{"name": "Test app", "version": "1", "state": "started"}]},
-    "/addons/self/options/config": OPTIONS,
-    "/addons/self/info": {
-        "version": "0.0.0-test",
-        "options": OPTIONS,
-        "network": {"7681/tcp": None},
-    },
 }
 service_calls: dict[str, list[dict[str, Any]]] = {}
 
 
+def app_info(app: str) -> dict[str, Any]:
+    options = STARTUP_TEST_OPTIONS.get(app, BROWSER_TEST_OPTIONS)
+    return {
+        "/addons/self/options/config": options,
+        "/addons/self/info": {
+            "version": "0.0.0-test",
+            "options": options,
+            "network": {"7681/tcp": None},
+        },
+    }
+
+
 async def supervisor_api(request: web.Request) -> web.Response:
     path = request.path
+    app = request.headers.get("Authorization", "").removeprefix("Bearer ")
     if path.startswith("/core/api/services/"):
-        token = request.headers["Authorization"].removeprefix("Bearer ")
         service = path.removeprefix("/core/api/services/")
         call = {"service": service, "data": await request.json()}
-        service_calls.setdefault(token, []).append(call)
+        service_calls.setdefault(app, []).append(call)
         return web.json_response([])
     if path == "/core/api/states":
         return web.json_response([{"entity_id": "light.kitchen"}, {"entity_id": "light.hall"}])
-    return web.json_response({"result": "ok", "data": INFO.get(path, {})})
+    return web.json_response({"result": "ok", "data": (INFO | app_info(app)).get(path, {})})
 
 
 async def get_service_calls(request: web.Request) -> web.Response:
