@@ -9,7 +9,6 @@ interface Terminal {
 }
 
 const OSC_CLIPBOARD = 52;
-const TERMINAL_CHECK_INTERVAL_MS = 250;
 const SUCCESS_DURATION_MS = 1500;
 const FAILURE_DURATION_MS = 5000;
 // Claude Code and bash both read backslash + return as a line break.
@@ -79,14 +78,23 @@ function isShiftEnter(event: KeyboardEvent): boolean {
   );
 }
 
-const timer = window.setInterval(() => {
-  const { term } = window as Window & { term?: Terminal };
-  if (!term) return;
-  window.clearInterval(timer);
-  term.parser.registerOscHandler(OSC_CLIPBOARD, handleClipboardSequence);
-  term.attachCustomKeyEventHandler((event) => {
+function extend(terminal: Terminal): void {
+  terminal.parser.registerOscHandler(OSC_CLIPBOARD, handleClipboardSequence);
+  terminal.attachCustomKeyEventHandler((event) => {
     if (!isShiftEnter(event)) return true;
-    if (event.type === "keydown") term.input(LINE_BREAK_INPUT, true);
+    if (event.type === "keydown") terminal.input(LINE_BREAK_INPUT, true);
     return false;
   });
-}, TERMINAL_CHECK_INTERVAL_MS);
+}
+
+// ttyd publishes its terminal as window.term, before or after this script runs.
+const page = window as Window & { term?: Terminal };
+let currentTerminal = page.term;
+if (currentTerminal) extend(currentTerminal);
+Object.defineProperty(page, "term", {
+  get: () => currentTerminal,
+  set: (terminal: Terminal) => {
+    currentTerminal = terminal;
+    extend(terminal);
+  },
+});

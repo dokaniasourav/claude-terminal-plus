@@ -19,7 +19,6 @@
 
   // web/src/terminal-page/main.ts
   var OSC_CLIPBOARD = 52;
-  var TERMINAL_CHECK_INTERVAL_MS = 250;
   var SUCCESS_DURATION_MS = 1500;
   var FAILURE_DURATION_MS = 5e3;
   var LINE_BREAK_INPUT = "\\\r";
@@ -71,15 +70,22 @@
   function isShiftEnter(event) {
     return event.key === "Enter" && event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey;
   }
-  var timer = window.setInterval(() => {
-    const { term } = window;
-    if (!term) return;
-    window.clearInterval(timer);
-    term.parser.registerOscHandler(OSC_CLIPBOARD, handleClipboardSequence);
-    term.attachCustomKeyEventHandler((event) => {
+  function extend(terminal) {
+    terminal.parser.registerOscHandler(OSC_CLIPBOARD, handleClipboardSequence);
+    terminal.attachCustomKeyEventHandler((event) => {
       if (!isShiftEnter(event)) return true;
-      if (event.type === "keydown") term.input(LINE_BREAK_INPUT, true);
+      if (event.type === "keydown") terminal.input(LINE_BREAK_INPUT, true);
       return false;
     });
-  }, TERMINAL_CHECK_INTERVAL_MS);
+  }
+  var page = window;
+  var currentTerminal = page.term;
+  if (currentTerminal) extend(currentTerminal);
+  Object.defineProperty(page, "term", {
+    get: () => currentTerminal,
+    set: (terminal) => {
+      currentTerminal = terminal;
+      extend(terminal);
+    }
+  });
 })();

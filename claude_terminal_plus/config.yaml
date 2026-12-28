@@ -14,7 +14,6 @@ ingress: true
 ingress_port: 7681
 panel_icon: mdi:tab-plus
 panel_title: "Claude Plus"
-panel_admin: true
 
 ports:
   7681/tcp: null
@@ -64,14 +63,16 @@ backup_exclude:
   - "*_claude_terminal_plus/.local/share/claude/versions"
 
 map:
-  - config:rw
-  - all_addon_configs:rw
-  - share:rw
+  - type: homeassistant_config
+    path: /config
+    read_only: false
+  - type: all_addon_configs
+    read_only: false
+  - type: share
+    read_only: false
 
 hassio_api: true
 hassio_role: manager
 homeassistant_api: true
 
 startup: services
-
-webui: http://[HOST]:[PORT:7681]/
