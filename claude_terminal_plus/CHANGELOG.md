@@ -4,6 +4,7 @@
 
 - Fix Claude Code never installing its self-updating copy, which left it on the version built into the app
 - Rename "Let Claude act without asking" to "Skip permission checks", since it is not auto mode
+- Fix a new tab sometimes staying out of view when many tabs are open
 - Stop two deprecation warnings in the log
 
 ## 0.1.0

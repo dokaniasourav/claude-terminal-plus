@@ -1,8 +1,14 @@
 name: ctp-e2e
 
+# Restarting a container changes the network interfaces of the host, which makes Chromium drop its
+# requests. Apps that tests restart therefore borrow the network of a container that keeps running.
+x-network: &network
+  image: ctp-e2e
+  entrypoint: [sleep, infinity]
+  init: true
+
 x-startup-app: &startup-app
   image: ctp-e2e
-  networks: [hassio]
   depends_on:
     supervisor:
       condition: service_healthy
@@ -38,36 +44,69 @@ services:
     <<: *app
     environment:
       SUPERVISOR_TOKEN: app-0
+    network_mode: service:app-0-network
   app-1:
     <<: *app
     environment:
       SUPERVISOR_TOKEN: app-1
+    network_mode: service:app-1-network
   app-2:
     <<: *app
     environment:
       SUPERVISOR_TOKEN: app-2
+    network_mode: service:app-2-network
   app-3:
     <<: *app
     environment:
       SUPERVISOR_TOKEN: app-3
+    network_mode: service:app-3-network
   startup-defaults:
     <<: *startup-app
     environment:
       SUPERVISOR_TOKEN: startup-defaults
+    network_mode: service:startup-defaults-network
   startup-offline:
     <<: *startup-app
     environment:
       SUPERVISOR_TOKEN: startup-offline
+    networks: [hassio]
     extra_hosts:
       - claude.ai:127.0.0.1
   startup-packages:
     <<: *startup-app
     environment:
       SUPERVISOR_TOKEN: startup-packages
+    networks: [hassio]
   startup-bad-package:
     <<: *startup-app
     environment:
       SUPERVISOR_TOKEN: startup-bad-package
+    networks: [hassio]
+  app-0-network:
+    <<: *network
+    networks:
+      hassio:
+        aliases: [app-0]
+  app-1-network:
+    <<: *network
+    networks:
+      hassio:
+        aliases: [app-1]
+  app-2-network:
+    <<: *network
+    networks:
+      hassio:
+        aliases: [app-2]
+  app-3-network:
+    <<: *network
+    networks:
+      hassio:
+        aliases: [app-3]
+  startup-defaults-network:
+    <<: *network
+    networks:
+      hassio:
+        aliases: [startup-defaults]
 
 networks:
   hassio:
