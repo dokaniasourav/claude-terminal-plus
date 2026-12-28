@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- Fix Claude Code never installing its self-updating copy, which left it on the version built into the app
+- Rename "Let Claude act without asking" to "Skip permission checks", since it is not auto mode
+- Stop two deprecation warnings in the log
+
 ## 0.1.0
 
 First version, based on Claude Terminal 2.7.0 (see CHANGELOG-upstream.md).

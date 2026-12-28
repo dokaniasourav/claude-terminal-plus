@@ -12,8 +12,8 @@ configuration:
     name: Claude sign-in token
     description: Token from "claude setup-token". Leave empty to sign in through the browser.
   dangerously_skip_permissions:
-    name: Let Claude act without asking
-    description: Claude runs every command without confirmation, with write access to your configuration. Leave off unless you accept that risk.
+    name: Skip permission checks
+    description: Claude runs commands and changes your configuration without asking or a safety review. This is not auto mode. Leave off unless you accept that risk.
   enable_remote_control:
     name: Remote control
     description: Also shows sessions in the Claude mobile app and at claude.ai/code. Needs a normal Claude sign-in, not a token.

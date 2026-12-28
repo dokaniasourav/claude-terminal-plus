@@ -1,10 +1,14 @@
 name: ctp-e2e
 
-x-app: &app
+x-startup-app: &startup-app
   image: ctp-e2e
+  networks: [hassio]
   depends_on:
     supervisor:
       condition: service_healthy
+
+x-app: &app
+  <<: *startup-app
   volumes:
     - ./fixtures/claude:/data/home/.local/bin/claude:ro
 
@@ -19,6 +23,7 @@ services:
     init: true
     volumes:
       - ./fixtures/supervisor.py:/supervisor.py:ro
+      - ../../claude_terminal_plus/config.yaml:/config.yaml:ro
     ports:
       - 127.0.0.1:18099:8099
     healthcheck:
@@ -33,22 +38,36 @@ services:
     <<: *app
     environment:
       SUPERVISOR_TOKEN: app-0
-    networks: [hassio]
   app-1:
     <<: *app
     environment:
       SUPERVISOR_TOKEN: app-1
-    networks: [hassio]
   app-2:
     <<: *app
     environment:
       SUPERVISOR_TOKEN: app-2
-    networks: [hassio]
   app-3:
     <<: *app
     environment:
       SUPERVISOR_TOKEN: app-3
-    networks: [hassio]
+  startup-defaults:
+    <<: *startup-app
+    environment:
+      SUPERVISOR_TOKEN: startup-defaults
+  startup-offline:
+    <<: *startup-app
+    environment:
+      SUPERVISOR_TOKEN: startup-offline
+    extra_hosts:
+      - claude.ai:127.0.0.1
+  startup-packages:
+    <<: *startup-app
+    environment:
+      SUPERVISOR_TOKEN: startup-packages
+  startup-bad-package:
+    <<: *startup-app
+    environment:
+      SUPERVISOR_TOKEN: startup-bad-package
 
 networks:
   hassio:

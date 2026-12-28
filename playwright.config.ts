@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 const APP_COUNT = 4;
 const PHONE_ONLY = /phone\.spec\.ts/;
 const PHONE_TESTS = /(phone|drawing)\.spec\.ts/;
+const STARTUP_TESTS = /startup\.spec\.ts/;
 const desktop = { viewport: { width: 1200, height: 700 } };
 
 export default defineConfig({
@@ -16,24 +17,25 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never" }]],
   use: { trace: "retain-on-failure" },
   projects: [
+    { name: "startup", testMatch: STARTUP_TESTS },
     {
       name: "chromium",
-      testIgnore: PHONE_ONLY,
+      testIgnore: [PHONE_ONLY, STARTUP_TESTS],
       use: { ...devices["Desktop Chrome"], ...desktop },
     },
     {
       name: "chromium-high-density",
-      testIgnore: PHONE_ONLY,
+      testIgnore: [PHONE_ONLY, STARTUP_TESTS],
       use: { ...devices["Desktop Chrome"], ...desktop, deviceScaleFactor: 2 },
     },
     {
       name: "firefox",
-      testIgnore: PHONE_ONLY,
+      testIgnore: [PHONE_ONLY, STARTUP_TESTS],
       use: { ...devices["Desktop Firefox"], ...desktop },
     },
     {
       name: "webkit",
-      testIgnore: PHONE_ONLY,
+      testIgnore: [PHONE_ONLY, STARTUP_TESTS],
       use: { ...devices["Desktop Safari"], ...desktop },
     },
     { name: "android", testMatch: PHONE_TESTS, use: devices["Pixel 7"] },

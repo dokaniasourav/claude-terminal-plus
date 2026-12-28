@@ -101,7 +101,7 @@ setup_commands() {
         fi
     done
 
-    bashio::addon.version >/opt/scripts/addon-version 2>/dev/null ||
+    bashio::app.version >/opt/scripts/addon-version 2>/dev/null ||
         echo "unknown" >/opt/scripts/addon-version
 }
 
@@ -149,7 +149,7 @@ update_claude() {
     bashio::log.info "Installing persistent Claude Code into /data (background)..."
     (
         # Not "curl | bash": claude would inherit the pipe as stdin and can wait on it forever.
-        installer=$(mktemp /tmp/claude-install.XXXXXX.sh)
+        installer=$(mktemp)
         if curl -fsSL --connect-timeout 10 https://claude.ai/install.sh -o "$installer" &&
             bash "$installer" </dev/null >/dev/null 2>&1 &&
             [ -x "$HOME/.local/bin/claude" ] && native_claude_runs; then
@@ -347,7 +347,7 @@ start_ingress_proxy() {
         allow_all=true
         bashio::log.info "No Supervisor: web terminal reachable from any address (local test run)"
     else
-        host_port=$(bashio::addon.port 7681/tcp 2>/dev/null) || host_port=""
+        host_port=$(bashio::app.port 7681/tcp 2>/dev/null) || host_port=""
         if [[ "$host_port" =~ ^[0-9]+$ ]]; then
             allow_all=true
             bashio::log.warning "Port 7681 is published on the host (${host_port}): anyone who can reach it gets a root shell with no login (see DOCS.md)"

@@ -1,6 +1,6 @@
 name: "Claude Terminal Plus"
 description: "Claude Code in Home Assistant with multiple tabs, restored sessions and uploads"
-version: "0.1.0"
+version: "0.1.1"
 slug: "claude_terminal_plus"
 init: false
 
