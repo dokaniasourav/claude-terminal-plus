@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Claude Terminal Plus</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header id="bar">
+      <nav aria-label="Open tabs">
+        <ul id="tabs"></ul>
+      </nav>
+      <button
+        class="tool"
+        id="new-tab"
+        title="New tab (Alt+Shift+N for Claude)"
+        aria-label="New tab"
+        aria-haspopup="true"
+      >
+        +
+      </button>
+      <button class="tool" id="upload" title="Upload files. You can also drop or paste them">
+        Upload
+      </button>
+      <button class="tool" id="smaller" title="Smaller text" aria-label="A−, smaller text">
+        A−
+      </button>
+      <button class="tool" id="larger" title="Larger text" aria-label="A+, larger text">A+</button>
+    </header>
+    <div id="connection" role="alert" hidden>Connection lost. Reconnecting…</div>
+    <main id="terminals">
+      <div id="empty" hidden>No open tabs. Press + to start one.</div>
+    </main>
+    <div id="key-bar" role="group" aria-label="Terminal keys">
+      <button data-key="Escape">Esc</button>
+      <button data-key="Tab">Tab</button>
+      <button data-key="BTab" aria-label="Shift Tab">⇧Tab</button>
+      <button data-key="C-c">Ctrl C</button>
+      <button data-key="Up" aria-label="Up">↑</button>
+      <button data-key="Down" aria-label="Down">↓</button>
+      <button data-key="Left" aria-label="Left">←</button>
+      <button data-key="Right" aria-label="Right">→</button>
+      <button data-key="Enter">Enter</button>
+    </div>
+    <div id="new-tab-menu" class="menu" hidden>
+      <button data-action="claude">Claude<small>New conversation</small></button>
+      <button data-action="resume">Resume Claude<small>Pick an earlier conversation</small></button>
+      <button data-action="shell">Shell<small>Plain terminal</small></button>
+      <button data-action="folder">Claude in a folder…<small>Choose where it starts</small></button>
+    </div>
+    <div id="tab-menu" class="menu" hidden>
+      <button data-action="rename">Rename</button>
+      <button data-action="move-left">Move left</button>
+      <button data-action="move-right">Move right</button>
+      <button data-action="close">Close</button>
+    </div>
+    <dialog id="dialog" aria-labelledby="dialog-text">
+      <form method="dialog">
+        <label id="dialog-text" for="dialog-input"></label>
+        <input id="dialog-input" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <div class="dialog-actions">
+          <button type="button" id="dialog-cancel">Cancel</button>
+          <button id="dialog-confirm" value="confirmed"></button>
+        </div>
+      </form>
+    </dialog>
+    <input type="file" id="file" aria-label="Files to upload" multiple hidden />
+    <div id="toast" role="status" hidden></div>
+    <script src="app.js"></script>
+  </body>
+</html>

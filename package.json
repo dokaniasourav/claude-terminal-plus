@@ -1,0 +1,35 @@
+{
+  "name": "claude-terminal-plus",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "node web/build.mjs",
+    "format": "prettier --write . && uv run ruff format && uv run shfmt -w claude_terminal_plus tests",
+    "lint:build": "node web/build.mjs --check",
+    "lint:web": "prettier --check . && tsc && eslint . --max-warnings 0 && stylelint \"claude_terminal_plus/**/*.css\"",
+    "lint:python": "uv run ruff check && uv run ruff format --check && uv run mypy",
+    "lint:shell": "node tools/lint-shell.mjs",
+    "lint:config": "uv run yamllint --strict . && uv run actionlint && docker run --rm -v ./:/repo -w /repo hadolint/hadolint hadolint claude_terminal_plus/Dockerfile",
+    "test:unit": "vitest run --coverage && uv run pytest --cov=server --cov-branch --cov-fail-under=90",
+    "test:e2e": "playwright test",
+    "check": "npm run lint:build && npm run lint:web && npm run lint:python && npm run lint:shell && npm run lint:config && npm run test:unit && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "eslint-plugin-playwright": "^2.12.3",
+    "jsdom": "^31.3.0",
+    "prettier": "^3.10.3",
+    "stylelint": "^18.3.0",
+    "stylelint-config-standard": "^41.1.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}

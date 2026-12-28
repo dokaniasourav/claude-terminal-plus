@@ -1,0 +1,8 @@
+claude_terminal_plus/ui/app.js
+claude_terminal_plus/scripts/terminal-page.js
+claude_terminal_plus/CHANGELOG-upstream.md
+package-lock.json
+coverage/
+test-results/
+playwright-report/
+.venv/

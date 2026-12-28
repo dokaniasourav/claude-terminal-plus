@@ -1,0 +1,37 @@
+#!/bin/bash
+# Stands in for Claude Code. Typed words trigger its hooks; other input is echoed.
+
+case "$1" in
+    mcp | update | --version)
+        echo "fake"
+        exit 0
+        ;;
+    *) ;;
+esac
+
+arguments="$*"
+session_id=$(cat /proc/sys/kernel/random/uuid)
+while [ $# -gt 0 ]; do
+    [ "$1" = "--resume" ] && [ ${#2} -eq 36 ] && session_id="$2"
+    shift
+done
+
+send_event() {
+    printf '{"session_id":"%s","hook_event_name":"%s","notification_type":"%s"}' \
+        "$session_id" "$1" "$2" | /opt/scripts/tab-hook.sh
+}
+
+mkdir -p "$HOME/.claude/projects/test"
+touch "$HOME/.claude/projects/test/$session_id.jsonl"
+send_event SessionStart
+echo "SESSION $session_id"
+echo "ARGUMENTS $arguments"
+while read -r line; do
+    case "$line" in
+        work) send_event UserPromptSubmit ;;
+        ask) send_event Notification permission_prompt ;;
+        stop) send_event Stop ;;
+        quit) exit 0 ;;
+        *) echo "REPLY $line" ;;
+    esac
+done

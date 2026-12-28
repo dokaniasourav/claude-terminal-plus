@@ -1,0 +1,77 @@
+name: "Claude Terminal Plus"
+description: "Claude Code in Home Assistant with multiple tabs, restored sessions and uploads"
+version: "0.1.0"
+slug: "claude_terminal_plus"
+init: false
+
+arch:
+  - aarch64
+  - amd64
+
+url: "https://github.com/dokaniasourav/claude-terminal-plus"
+
+ingress: true
+ingress_port: 7681
+panel_icon: mdi:tab-plus
+panel_title: "Claude Plus"
+panel_admin: true
+
+ports:
+  7681/tcp: null
+ports_description:
+  7681/tcp: "Direct web terminal access. Not needed for ingress, and NOT password-protected: anyone who can reach this port (and any other add-on) gets a root shell in the container, with no Home Assistant login. Leave unset unless the port is firewalled."
+
+options:
+  auto_launch_claude: true
+  claude_auto_update: true
+  working_directory: ""
+  claude_code_oauth_token: ""
+  dangerously_skip_permissions: false
+  enable_remote_control: false
+  claude_extra_args: ""
+  ha_smart_context: true
+  enable_ha_mcp: true
+  ha_mcp_url: ""
+  ha_mcp_version: "7.11.0"
+  notify_service: ""
+  persistent_apk_packages: []
+  persistent_pip_packages: []
+schema:
+  auto_launch_claude: bool?
+  claude_auto_update: bool?
+  working_directory: str?
+  claude_code_oauth_token: password?
+  dangerously_skip_permissions: bool?
+  enable_remote_control: bool?
+  claude_extra_args: str?
+  ha_smart_context: bool?
+  enable_ha_mcp: bool?
+  ha_mcp_url: password?
+  ha_mcp_version: str?
+  notify_service: str?
+  persistent_apk_packages:
+    - str
+  persistent_pip_packages:
+    - str
+
+# The Claude program and its copy in versions must be excluded together: either one is useless
+# without the other.
+backup_exclude:
+  - "*_claude_terminal_plus/.cache"
+  - "*_claude_terminal_plus/uploads"
+  - "*_claude_terminal_plus/home/.claude/cache"
+  - "*_claude_terminal_plus/home/.local/bin/claude"
+  - "*_claude_terminal_plus/.local/share/claude/versions"
+
+map:
+  - config:rw
+  - all_addon_configs:rw
+  - share:rw
+
+hassio_api: true
+hassio_role: manager
+homeassistant_api: true
+
+startup: services
+
+webui: http://[HOST]:[PORT:7681]/

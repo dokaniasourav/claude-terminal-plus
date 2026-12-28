@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: npm ci
+      - run: npm run lint:build
+      - run: npm run lint:web
+      - run: npm run lint:python
+      - run: npm run lint:shell
+      - run: npm run lint:config
+      - run: npm run test:unit
+      - uses: frenck/action-addon-linter@v2.21.3
+        with:
+          path: ./claude_terminal_plus
+
+  end-to-end:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            base-image: ghcr.io/home-assistant/amd64-base:3.24
+            browsers: chromium firefox webkit
+            projects: ""
+          - runner: ubuntu-24.04-arm
+            base-image: ghcr.io/home-assistant/aarch64-base:3.24
+            browsers: chromium
+            projects: --project=chromium --project=android
+    runs-on: ${{ matrix.runner }}
+    env:
+      BASE_IMAGE: ${{ matrix.base-image }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browsers }}
+      - run: npx playwright test ${{ matrix.projects }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report-${{ matrix.runner }}
+          path: playwright-report

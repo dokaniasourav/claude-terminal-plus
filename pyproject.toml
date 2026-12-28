@@ -1,0 +1,49 @@
+[project]
+name = "claude-terminal-plus-dev"
+version = "0"
+description = "Development tools; the app itself runs on the packages in its Dockerfile"
+requires-python = ">=3.14"
+
+[dependency-groups]
+dev = [
+  "actionlint-py",
+  "aiohttp==3.13.5",
+  "mypy",
+  "pytest",
+  "pyyaml",
+  "types-pyyaml",
+  "pytest-aiohttp",
+  "pytest-cov",
+  "ruff",
+  "shellcheck-py",
+  "shfmt-py",
+  "yamllint",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = ["ANN401", "ASYNC240", "COM812", "CPY001", "D1", "D203", "D213", "EM101", "PLR2004", "S607", "TRY003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "INP001"]
+"claude_terminal_plus/scripts/**" = ["INP001"]
+
+[tool.mypy]
+strict = true
+warn_unreachable = true
+files = ["claude_terminal_plus/scripts", "tests"]
+mypy_path = "claude_terminal_plus/scripts"
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
+asyncio_mode = "auto"
+filterwarnings = ["error"]
+pythonpath = ["claude_terminal_plus/scripts"]
+testpaths = ["tests/unit"]

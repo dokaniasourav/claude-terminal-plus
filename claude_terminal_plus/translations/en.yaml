@@ -1,0 +1,45 @@
+configuration:
+  auto_launch_claude:
+    name: Start Claude automatically
+    description: The first tab starts Claude. Turn off to start with a plain shell instead.
+  claude_auto_update:
+    name: Keep Claude Code up to date
+    description: Installs the current Claude Code and updates it each time the app starts.
+  working_directory:
+    name: Default folder
+    description: Folder in which new tabs start. Empty means /config.
+  claude_code_oauth_token:
+    name: Claude sign-in token
+    description: Token from "claude setup-token". Leave empty to sign in through the browser.
+  dangerously_skip_permissions:
+    name: Let Claude act without asking
+    description: Claude runs every command without confirmation, with write access to your configuration. Leave off unless you accept that risk.
+  enable_remote_control:
+    name: Remote control
+    description: Also shows sessions in the Claude mobile app and at claude.ai/code. Needs a normal Claude sign-in, not a token.
+  claude_extra_args:
+    name: Extra Claude options
+    description: Added to every Claude start, for example --model with a model name.
+  ha_smart_context:
+    name: Tell Claude about this system
+    description: Gives Claude a summary of your Home Assistant version, entities and apps.
+  enable_ha_mcp:
+    name: Home Assistant tools for Claude
+    description: Lets Claude read and control Home Assistant through ha-mcp.
+  ha_mcp_url:
+    name: Address of your own ha-mcp server
+    description: Uses the ha-mcp app you already run instead of starting another one. Treat this address like a password.
+  ha_mcp_version:
+    name: ha-mcp version
+    description: Used only when no address is set above.
+  notify_service:
+    name: Phone notifications
+    description: Notify action to call when Claude needs you, for example notify.mobile_app_my_phone. Empty turns them off.
+  persistent_apk_packages:
+    name: Extra Alpine packages
+    description: Installed each time the app starts.
+  persistent_pip_packages:
+    name: Extra Python packages
+    description: Installed each time the app starts.
+network:
+  7681/tcp: Direct access without any login. Leave empty; the sidebar panel does not need it.

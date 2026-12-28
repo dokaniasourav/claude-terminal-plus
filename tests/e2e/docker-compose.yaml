@@ -1,0 +1,58 @@
+name: ctp-e2e
+
+x-app: &app
+  image: ctp-e2e
+  depends_on:
+    supervisor:
+      condition: service_healthy
+  volumes:
+    - ./fixtures/claude:/data/home/.local/bin/claude:ro
+
+services:
+  supervisor:
+    image: ctp-e2e
+    build:
+      context: ../../claude_terminal_plus
+      args:
+        BUILD_FROM: ${BASE_IMAGE:-ghcr.io/home-assistant/amd64-base:3.24}
+    entrypoint: [python3, /supervisor.py]
+    init: true
+    volumes:
+      - ./fixtures/supervisor.py:/supervisor.py:ro
+    ports:
+      - 127.0.0.1:18099:8099
+    healthcheck:
+      test: [CMD, curl, -fsS, "http://127.0.0.1/core/info"]
+      interval: 1s
+      retries: 30
+    networks:
+      hassio:
+        ipv4_address: 172.30.32.2
+
+  app-0:
+    <<: *app
+    environment:
+      SUPERVISOR_TOKEN: app-0
+    networks: [hassio]
+  app-1:
+    <<: *app
+    environment:
+      SUPERVISOR_TOKEN: app-1
+    networks: [hassio]
+  app-2:
+    <<: *app
+    environment:
+      SUPERVISOR_TOKEN: app-2
+    networks: [hassio]
+  app-3:
+    <<: *app
+    environment:
+      SUPERVISOR_TOKEN: app-3
+    networks: [hassio]
+
+networks:
+  hassio:
+    ipam:
+      config:
+        - subnet: 172.30.32.0/23
+          ip_range: 172.30.33.0/24
